@@ -55,7 +55,7 @@ Default WebSocket endpoint: `ws://localhost:15674/ws`
 - **Automatic Exchange Management** — Server-side exchange declaration and lifecycle management via Vert.x RabbitMQ client
 - **Session-Aware Messaging** — Automatic subscription to session-specific groups using `ContextIdService`
 - **Connection Resilience** — Automatic reconnection with configurable delays and connection state observables
-- **Server-Side WebSocket Hooks** — Integrates with GuicedEE WebSocket lifecycle events (`onAddToGroup`, `onRemoveFromGroup`, `onPublish`)
+- **Server-Side WebSocket Hooks** — Integrates with Guiced WebSocket lifecycle events (`onAddToGroup`, `onRemoveFromGroup`, `onPublish`)
 - **TypeScript Client Generation** — Fully typed Angular provider and directive generated from Java annotations
 - **SockJS Fallback** — Graceful degradation for browsers/proxies without native WebSocket support
 - **JPMS Modular** — Fully modular with explicit dependencies via Java Platform Module System
@@ -77,7 +77,7 @@ Include `jwebmp-rabbitmq` in your JWebMP application:
 
 #### 2. Configure RabbitMQ Connection
 
-The module uses GuicedEE's RabbitMQ module. Configure connection in your `module-info.java` or via environment variables:
+The module uses Guiced's RabbitMQ module. Configure connection in your `module-info.java` or via environment variables:
 
 ```java
 module com.myapp {
@@ -244,7 +244,7 @@ export class AppComponent implements OnInit {
 | **RabbitMQProvider** | Angular Service | STOMP.js client wrapper, connection management, subscription handling |
 | **RabbitMQDirective** | Angular Directive | HTML attribute `[data-rabbit-groups]` for declarative subscriptions |
 | **RabbitPublishToGroup** | Server (Java) | Server-side message publisher via Vert.x RabbitMQ client |
-| **GuicedEE WebSocket Hooks** | Server (Java) | Integration with GuicedEE WebSocket lifecycle events |
+| **Guiced WebSocket Hooks** | Server (Java) | Integration with Guiced WebSocket lifecycle events |
 
 ### Exchange Lifecycle
 
@@ -502,7 +502,7 @@ com.jwebmp.rabbit
  ├── com.jwebmp.vertx              (Vert.x integration, reactive runtime)
  ├── com.jwebmp.core.angular       (Angular annotation framework)
  ├── com.jwebmp.core               (JWebMP core)
- ├── com.guicedee.rabbit           (GuicedEE RabbitMQ integration)
+ ├── com.guicedee.rabbit           (Guiced RabbitMQ integration)
  ├── com.guicedee.guicedinjection  (Guice DI)
  ├── io.vertx.rabbitmq             (Vert.x RabbitMQ client)
  └── TypeScript Dependencies:
@@ -569,7 +569,7 @@ com.jwebmp.rabbit
 ### Related Documentation
 
 - **JWebMP Core**: [`JWebMP/README.md`](../README.md)
-- **GuicedEE RabbitMQ**: [`GuicedEE/rabbitmq/README.md`](../../GuicedEE/rabbitmq/README.md)
+- **Guiced RabbitMQ**: [`GuicedEE/rabbitmq/README.md`](../../GuicedEE/rabbitmq/README.md)
 - **Vert.x Integration**: [`JWebMP/vertx/README.md`](../vertx/README.md)
 - **Angular Integration**: [`JWebMP/plugins/angular/README.md`](../plugins/angular/README.md)
 
