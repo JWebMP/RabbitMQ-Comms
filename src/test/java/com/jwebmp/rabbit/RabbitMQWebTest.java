@@ -13,28 +13,22 @@ import java.io.IOException;
 import static com.jwebmp.core.base.angular.client.services.interfaces.AnnotationUtils.getTsFilename;
 
 @NgApp(value = "RabbitMQWebTest", bootComponent = RabbitMQPage.class)
-class RabbitMQWebTest extends NGApplication<RabbitMQWebTest>
-{
-    public RabbitMQWebTest()
-    {
+class RabbitMQWebTest extends NGApplication<RabbitMQWebTest> {
+    public RabbitMQWebTest() {
         getOptions().setTitle("RabbitMQ Web Test");
     }
 
     @Test
-    public void testAppSearch() throws IOException
-    {
-        GuiceContext.instance()
-                .inject();
-        for (INgApp<?> app : TypeScriptCompiler.getAllApps())
-        {
+    public void testAppSearch() throws IOException {
+        GuiceContext.instance().inject();
+        for (INgApp<?> app : TypeScriptCompiler.getAllApps()) {
             TypeScriptCompiler compiler = new TypeScriptCompiler(app);
 
-            System.out.println("Generating @NgApp (" + getTsFilename(app.getClass()) + ") " +
-                    "in folder " + IComponent.getClassDirectory(app.getClass()));
+            System.out.println("Generating @NgApp (" + getTsFilename(app.getClass()) + ") " + "in folder "
+                    + IComponent.getClassDirectory(app.getClass()));
             System.out.println("================");
             //	compiler.renderAppTS(app);
             System.out.println("================");
         }
     }
-
 }

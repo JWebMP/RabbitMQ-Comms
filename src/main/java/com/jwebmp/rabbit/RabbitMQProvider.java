@@ -15,17 +15,13 @@ import com.jwebmp.core.base.angular.client.services.ContextIdService;
 
 import java.util.List;
 
-//@TsDependency(value = "@cloudamqp/amqp-client", version = "*")
+// @TsDependency(value = "@cloudamqp/amqp-client", version = "*")
 @TsDependency(value = "@stomp/stompjs", version = "*")
 @TsDependency(value = "sockjs-client", version = "*")
 @TsDevDependency(value = "@types/sockjs-client", version = "*")
-
 @NgConstructorParameter(value = "private rabbitMqProvider : RabbitMQProvider", onParent = true, onSelf = false)
-
 @NgComponentReference(EventBusService.class)
-
 @NgComponentReference(ContextIdService.class)
-
 @NgImportReference(value = "Injectable", reference = "@angular/core")
 @NgImportReference(value = "Location", reference = "@angular/common")
 @NgImportReference(value = "ElementRef", reference = "@angular/core")
@@ -35,27 +31,23 @@ import java.util.List;
 @NgImportReference(value = "ActivatedRoute", reference = "@angular/router")
 @NgImportReference(value = "Subscription", reference = "rxjs")
 @NgImportReference(value = "BehaviorSubject", reference = "rxjs")
-//@NgImportReference(value = "!* as AMQPWebSocketClient", reference = "@cloudamqp/amqp-client/dist/amqp-websocket-client.mjs")
+// @NgImportReference(value = "!* as AMQPWebSocketClient", reference =
+// "@cloudamqp/amqp-client/dist/amqp-websocket-client.mjs")
 @NgImportReference(value = "Client", reference = "@stomp/stompjs")
 @NgImportReference(value = "Message", reference = "@stomp/stompjs")
 @NgImportReference(value = "!* as SockJS", reference = "sockjs-client")
-
 @NgField("static client : Client;")
-
 @NgField("url : string = 'ws://127.0.0.1:15674/ws';")
 @NgField("user : string = 'guest';")
 @NgField("pass : string = 'guest';")
 @NgField("virtualHost : string = 'UWEAssist';")
-
 @NgField("exchanges: any = {};")
 
-//@NgField("groups : string[] = [];")
-//@NgField("subscriptions : any[] = [];")
+// @NgField("groups : string[] = [];")
+// @NgField("subscriptions : any[] = [];")
 @NgField("static contextId: string | null = null;")
 @NgField("static contextIdSubscription?: Subscription;")
 @NgField("static connected : BehaviorSubject<boolean>  = new BehaviorSubject<boolean>(false);")
-
-
 @NgConstructorBody("""
                 if(!RabbitMQProvider.client){
                 RabbitMQProvider.client = new Client({
@@ -72,7 +64,7 @@ import java.util.List;
                        /*            heartbeatIncoming: 4000,
                                    heartbeatOutgoing: 4000*/
                    });
-        
+
                    RabbitMQProvider.client.onConnect = (frame: any) => {
                                    console.log('Connected: ' + frame);
                                    this.addGroup("Everyone");
@@ -84,17 +76,16 @@ import java.util.List;
                                    })
                                    RabbitMQProvider.connected.next(true);
                                };
-        
-        
+
+
                    RabbitMQProvider.client.onStompError = (frame: any) => {
                        console.error('Broker reported error: ' + frame.headers['message']);
                        console.error('Additional details: ' + frame.body);
                    };
                    this.connect();
               }
-        
-        """)
 
+        """)
 @NgMethod("""
         \tpublic subscribe(destination: string) {
                   // this.waitForConnection().then(() => {
@@ -119,13 +110,11 @@ import java.util.List;
                        }
                //    })
                }""")
-
 @NgMethod("""
         public addGroup(group:string)
             {
                 this.subscribe(group);
             }""")
-
 @NgMethod("""
         public removeGroup(group: string) {
             if(this.exchanges[group])
@@ -134,7 +123,6 @@ import java.util.List;
                 delete this.exchanges[group];
             }
         }""")
-
 @NgMethod("""
             public connect() {
                        RabbitMQProvider.client.activate();
@@ -150,12 +138,10 @@ import java.util.List;
             public sendMessage(destination: string, body: string) {
                 RabbitMQProvider.client.publish({ destination, body });
         \t}""")
-
 @NgMethod("""
         public waitForConnection() {
                      return RabbitMQProvider.connected.asObservable().toPromise()
                  }""")
-
 @NgProvider
 public class RabbitMQProvider implements INgProvider<RabbitMQProvider> {
     @Override

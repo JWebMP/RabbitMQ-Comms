@@ -11,7 +11,4 @@ import com.jwebmp.core.base.html.DivSimple;
 @NgComponentReference(RabbitMQProvider.class)
 @NgComponentReference(EventBusService.class)
 @NgConstructorParameter(value = "private rabbitMqProvider : RabbitMQProvider")
-public class RabbitMQPage extends DivSimple<RabbitMQPage> implements INgComponent<RabbitMQPage>
-{
-
-}
+public class RabbitMQPage extends DivSimple<RabbitMQPage> implements INgComponent<RabbitMQPage> {}

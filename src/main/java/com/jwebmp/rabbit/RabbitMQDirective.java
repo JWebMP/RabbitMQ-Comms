@@ -15,17 +15,12 @@ import com.jwebmp.rabbit.implementations.RabbitPublishToGroup;
 @NgDirective(value = "[data-rabbit-groups]", standalone = true)
 @NgField("@Input('data-rabbit-groups') group! : string;")
 @NgComponentReference(RabbitMQProvider.class)
-@NgOnInit(
-        "this.rabbitMqProvider.addGroup(this.group);"
-)
-@NgOnDestroy(
-        "this.rabbitMqProvider.removeGroup(this.group);")
-public class RabbitMQDirective implements INgDirective<RabbitMQDirective>, WebSocketGroupAdd<RabbitMQDirective>
-{
+@NgOnInit("this.rabbitMqProvider.addGroup(this.group);")
+@NgOnDestroy("this.rabbitMqProvider.removeGroup(this.group);")
+public class RabbitMQDirective implements INgDirective<RabbitMQDirective>, WebSocketGroupAdd<RabbitMQDirective> {
 
     @Override
-    public boolean addGroup(IComponentHierarchyBase<?, ?> component, String groupName)
-    {
+    public boolean addGroup(IComponentHierarchyBase<?, ?> component, String groupName) {
         component.asAttributeBase().addAttribute("data-rabbit-groups", groupName);
         component.addConfiguration(AnnotationUtils.getNgComponentReference(RabbitMQDirective.class));
         IGuiceContext.get(RabbitPublishToGroup.class).onAddToGroup(groupName);

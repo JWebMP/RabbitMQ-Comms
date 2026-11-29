@@ -15,12 +15,12 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
 
-
 @Log
 @Singleton
-public class RabbitPublishToGroup implements GuicedWebSocketOnAddToGroup<RabbitPublishToGroup>,
-        GuicedWebSocketOnRemoveFromGroup<RabbitPublishToGroup>,
-        GuicedWebSocketOnPublish<RabbitPublishToGroup> {
+public class RabbitPublishToGroup
+        implements GuicedWebSocketOnAddToGroup<RabbitPublishToGroup>,
+                GuicedWebSocketOnRemoveFromGroup<RabbitPublishToGroup>,
+                GuicedWebSocketOnPublish<RabbitPublishToGroup> {
 
     @Inject
     private RabbitMQClient client;
@@ -40,29 +40,31 @@ public class RabbitPublishToGroup implements GuicedWebSocketOnAddToGroup<RabbitP
 
         CompletableFuture<Boolean> resultFuture = new CompletableFuture<>();
         if (client.isConnected()) {
-            var result = client.exchangeDeclare(groupName, "fanout", !groupName.startsWith("__vertx"), groupName.startsWith("__vertx"));
+            var result = client.exchangeDeclare(
+                    groupName, "fanout", !groupName.startsWith("__vertx"), groupName.startsWith("__vertx"));
             result.onComplete((handler) -> {
                 if (handler.succeeded()) {
                     declaredExchanges.add(groupName);
                     log.info("Group [" + groupName + "] exchange created");
                     resultFuture.complete(true);
                 } else {
-                    log.warning("Could not create group exchange [" + groupName + "] - " + handler.cause()
-                            .getMessage());
+                    log.warning("Could not create group exchange [" + groupName + "] - "
+                            + handler.cause().getMessage());
                     resultFuture.complete(false);
                 }
             });
         } else {
             client.addConnectionEstablishedCallback(connection -> {
-                var result = client.exchangeDeclare(groupName, "fanout", !groupName.startsWith("__vertx"), groupName.startsWith("__vertx"));
+                var result = client.exchangeDeclare(
+                        groupName, "fanout", !groupName.startsWith("__vertx"), groupName.startsWith("__vertx"));
                 result.onComplete((handler) -> {
                     if (handler.succeeded()) {
                         declaredExchanges.add(groupName);
                         log.info("Group [" + groupName + "] exchange created after connection established");
                         resultFuture.complete(true);
                     } else {
-                        log.warning("Could not create group exchange on established [" + groupName + "] - " + handler.cause()
-                                .getMessage());
+                        log.warning("Could not create group exchange on established [" + groupName + "] - "
+                                + handler.cause().getMessage());
                         resultFuture.complete(false);
                     }
                 });
@@ -75,7 +77,8 @@ public class RabbitPublishToGroup implements GuicedWebSocketOnAddToGroup<RabbitP
     @Override
     public boolean publish(String groupName, String message) {
         try {
-            onAddToGroup(groupName).whenComplete((success, error) -> {
+            onAddToGroup(groupName)
+                    .whenComplete((success, error) -> {
                         if (success) {
                             client.basicPublish(groupName, "", Buffer.buffer(message));
                         } else {
@@ -93,7 +96,7 @@ public class RabbitPublishToGroup implements GuicedWebSocketOnAddToGroup<RabbitP
 
     @Override
     public CompletableFuture<Boolean> onRemoveFromGroup(String groupName) {
-        //var a = onAddToGroup(groupName);
+        // var a = onAddToGroup(groupName);
         if (groupName.startsWith("__vertx")) {
             declaredExchanges.remove(groupName);
             client.exchangeDelete(groupName);
