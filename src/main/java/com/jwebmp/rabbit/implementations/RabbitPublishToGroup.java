@@ -9,8 +9,7 @@ import com.google.inject.Inject;
 import com.google.inject.Singleton;
 import lombok.extern.java.Log;
 
-import java.util.HashSet;
-import java.util.Set;
+import io.vertx.core.Future;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Level;
@@ -25,82 +24,50 @@ public class RabbitPublishToGroup
     @Inject
     private RabbitMQClient client;
 
-    private Set<String> declaredExchanges = new HashSet<>();
-
     @Inject
     void setup() {
-        onAddToGroup("Everyone");
+        if (client.isConnected()) {
+            declare("Everyone").onFailure(error -> log.log(Level.WARNING, "Could not declare Everyone", error));
+        }
+        client.addConnectionEstablishedCallback(ready -> declare("Everyone").onComplete(ready));
+    }
+
+    private Future<Void> declare(String groupName) {
+        boolean temporary = groupName.startsWith("__vertx");
+        return client.exchangeDeclare(groupName, "fanout", !temporary, temporary);
     }
 
     @Override
     public CompletableFuture<Boolean> onAddToGroup(String groupName) {
-        if (declaredExchanges.contains(groupName)) {
-            return CompletableFuture.completedFuture(true);
+        if (!client.isConnected()) {
+            var result = new CompletableFuture<Boolean>();
+            client.addConnectionEstablishedCallback(ready -> declare(groupName).onComplete(declared -> {
+                result.complete(declared.succeeded());
+                ready.handle(declared);
+            }));
+            return result;
         }
-
-        CompletableFuture<Boolean> resultFuture = new CompletableFuture<>();
-        if (client.isConnected()) {
-            var result = client.exchangeDeclare(
-                    groupName, "fanout", !groupName.startsWith("__vertx"), groupName.startsWith("__vertx"));
-            result.onComplete((handler) -> {
-                if (handler.succeeded()) {
-                    declaredExchanges.add(groupName);
-                    log.info("Group [" + groupName + "] exchange created");
-                    resultFuture.complete(true);
-                } else {
-                    log.warning("Could not create group exchange [" + groupName + "] - "
-                            + handler.cause().getMessage());
-                    resultFuture.complete(false);
-                }
-            });
-        } else {
-            client.addConnectionEstablishedCallback(connection -> {
-                var result = client.exchangeDeclare(
-                        groupName, "fanout", !groupName.startsWith("__vertx"), groupName.startsWith("__vertx"));
-                result.onComplete((handler) -> {
-                    if (handler.succeeded()) {
-                        declaredExchanges.add(groupName);
-                        log.info("Group [" + groupName + "] exchange created after connection established");
-                        resultFuture.complete(true);
-                    } else {
-                        log.warning("Could not create group exchange on established [" + groupName + "] - "
-                                + handler.cause().getMessage());
-                        resultFuture.complete(false);
-                    }
-                });
-            });
-        }
-
-        return resultFuture;
+        return declare(groupName).map(true).otherwise(false).toCompletionStage().toCompletableFuture();
     }
 
     @Override
     public boolean publish(String groupName, String message) {
+        if (!client.isConnected()) return false;
         try {
-            onAddToGroup(groupName)
-                    .whenComplete((success, error) -> {
-                        if (success) {
-                            client.basicPublish(groupName, "", Buffer.buffer(message));
-                        } else {
-                            log.log(Level.SEVERE, "Could not publish message to queue group [" + groupName + "]");
-                        }
-                    })
-                    .get(5, TimeUnit.SECONDS);
-        } catch (Exception e) {
-            log.log(Level.SEVERE, "Could not publish message to queue group [" + groupName + "]", e);
+            return declare(groupName).compose(ignored -> client.basicPublish(groupName, "", Buffer.buffer(message)))
+                    .map(true).toCompletionStage().toCompletableFuture().get(5, TimeUnit.SECONDS);
+        } catch (InterruptedException interrupted) {
+            Thread.currentThread().interrupt();
+            return false;
+        } catch (Exception failure) {
+            log.log(Level.WARNING, "Could not publish to group [" + groupName + "]", failure);
             return false;
         }
-
-        return true;
     }
 
     @Override
     public CompletableFuture<Boolean> onRemoveFromGroup(String groupName) {
-        // var a = onAddToGroup(groupName);
-        if (groupName.startsWith("__vertx")) {
-            declaredExchanges.remove(groupName);
-            client.exchangeDelete(groupName);
-        }
-        return CompletableFuture.completedFuture(true);
+        if (!groupName.startsWith("__vertx")) return CompletableFuture.completedFuture(true);
+        return client.exchangeDelete(groupName).map(true).otherwise(false).toCompletionStage().toCompletableFuture();
     }
 }
