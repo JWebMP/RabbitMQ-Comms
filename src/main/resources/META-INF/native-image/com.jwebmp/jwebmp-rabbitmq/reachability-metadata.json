@@ -1,0 +1,12 @@
+{
+  "reflection": [
+    {
+      "type": "com.jwebmp.rabbit.implementations.RabbitPublishToGroup",
+      "methods": [
+        {"name": "<init>", "parameterTypes": []},
+        {"name": "setup", "parameterTypes": []}
+      ],
+      "fields": [{"name": "client"}]
+    }
+  ]
+}
