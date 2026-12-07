@@ -46,6 +46,22 @@ rabbitmq-plugins enable rabbitmq_web_stomp
 
 Default WebSocket endpoint: `ws://localhost:15674/ws`
 
+### Broker integration test
+
+Run the group-publishing fixture against a dedicated local RabbitMQ broker. The test uses AMQP over loopback and the broker's default test credentials.
+
+```bash
+docker run --rm -p 127.0.0.1:5673:5672 rabbitmq:4.4.0
+```
+
+Once the broker is ready, run the test in another terminal.
+
+```bash
+mvn -Dtest=RabbitPublishToGroupTest -Djwebmp.rabbit.test.port=5673 test
+```
+
+The fixture verifies exchange routing, disconnected publish behavior, and delivery after the publisher reconnects. CI starts a dedicated RabbitMQ service and requires the test to execute successfully.
+
 ## ✨ Features
 
 - **Real-Time Browser Communication** — WebSocket-based bidirectional messaging between Angular clients and RabbitMQ broker
