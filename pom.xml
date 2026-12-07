@@ -11,9 +11,9 @@
     <artifactId>jwebmp-rabbitmq</artifactId>
     <packaging>jar</packaging>
     <version>2.0.3-SNAPSHOT</version>
-    <name>JWebMP RabbitMQ Connectivity</name>
+    <name>JWebMP RabbitMQ Comms</name>
     <url>https://github.com/JWebMP/RabbitMQ-Comms</url>
-    <description>A portable connector for JWebMP and RabbitMQ</description>
+    <description>Publishes JWebMP WebSocket group messages through RabbitMQ fanout exchanges and generates the Angular STOMP client provider.</description>
 
     <dependencies>
 
