@@ -1,0 +1,12 @@
+JWebMP rabbitcomms
+Copyright (c) JWebMP contributors
+
+This product is licensed under the Apache License, Version 2.0 (see LICENSE).
+
+This module declares the following third-party libraries as npm dependencies. They are
+downloaded by the application build and are not redistributed in this artifact; each remains
+under its own licence.
+
+  @cloudamqp/amqp-client - Apache-2.0 - https://github.com/cloudamqp/amqp-client.js#readme
+  @stomp/stompjs - Apache-2.0 - https://github.com/stomp-js/stompjs#readme
+  sockjs-client - MIT - http://sockjs.org
